@@ -16,8 +16,8 @@
 
 <!-- ============ ΦΑΚΕΛΟΣ (εισαγωγή): ρεαλιστικό βίντεο ============ -->
 <div class="envelope-stage" id="envelope" role="dialog" aria-modal="true" aria-label="Άνοιγμα πρόσκλησης">
-  <!-- θολό αντίγραφο πίσω (ζωγραφίζεται από το ίδιο βίντεο), για να γεμίζει πάνω/κάτω σε στενές οθόνες -->
-  <canvas class="iv-bg" width="32" height="18" aria-hidden="true"></canvas>
+  <!-- θολή συνέχεια του βίντεο πάνω/κάτω, για να γεμίζουν οι στενές οθόνες -->
+  <canvas class="iv-bg" width="32" height="72" aria-hidden="true"></canvas>
   <!-- το βίντεο: γεμίζει την οθόνη με λίγο ζουμ (κόβει την κάτω δεξιά γωνία με το σήμα),
        αλλά στο κινητό χωράει στο πλάτος ώστε να φαίνονται ολόκληρα τα αρχικά -->
   <div class="iv-frame">
@@ -566,15 +566,43 @@ async function openEnvelope() {
   draw();
 })();
 
-// θολό φόντο για στενές οθόνες: μικρό αντίγραφο του τρέχοντος καρέ
+// θολό φόντο για στενές οθόνες: συνεχίζει την πάνω και την κάτω άκρη του βίντεο.
+// Ό,τι βγαίνει από το κάδρο (σφραγίδα, άκρη του φακέλου) συνεχίζει την κίνησή του προς τα έξω:
+// κάθε γραμμή δείχνει την άκρη όπως ήταν πριν από (απόσταση / SPEED) δευτερόλεπτα.
 (() => {
   const bg = envelope.querySelector(".iv-bg"), video = envelope.querySelector(".iv-video");
   if (!bg || getComputedStyle(bg).display === "none") return;
-  const ctx = bg.getContext("2d");
+  const SPEED = 450; // px ανά δευτερόλεπτο του βίντεο
+  const EDGE = .05;  // πόσο μέσα από την άκρη του βίντεο παίρνουμε το χρώμα
+  const ctx = bg.getContext("2d", { willReadFrequently: true });
   const silver = envelope.querySelector(".iv-silver"); // λείπει αν δεν υπάρχει WebGL
-  const drawFrame = () => ctx.drawImage(silver?.isConnected ? silver : video, 0, 0, 32, 18);
+  const frame = envelope.querySelector(".iv-frame");
+  const W = bg.width, H = bg.height, row = W * 4;
+  let past = []; // { t, top, bottom }: οι δύο άκρες σε κάθε καρέ, από το παλιότερο στο νεότερο
+  ctx.imageSmoothingQuality = "high";
+
+  const paint = (src, t) => {
+    const f = frame.getBoundingClientRect(), b = bg.getBoundingClientRect();
+    const sx = W / b.width, sy = H / b.height;
+    ctx.drawImage(src, (f.left - b.left) * sx, (f.top - b.top) * sy, f.width * sx, f.height * sy);
+    const top = Math.max(0, Math.ceil((f.top - b.top + f.height * EDGE) * sy));
+    const bottom = Math.min(H - 1, Math.floor((f.bottom - b.top - f.height * EDGE) * sy));
+    const img = ctx.getImageData(0, 0, W, H), px = img.data;
+    past = past.filter(p => p.t < t && p.t > t - 2);
+    past.push({ t, top: px.slice(top * row, (top + 1) * row), bottom: px.slice(bottom * row, (bottom + 1) * row) });
+    const at = dist => { // η άκρη όπως ήταν όταν πέρασε από εδώ
+      const when = t - dist / sy / SPEED;
+      for (let i = past.length - 1; i > 0; i--) if (past[i].t <= when) return past[i];
+      return past[0];
+    };
+    for (let y = 0; y < top; y++) px.set(at(top - y).top, y * row);
+    for (let y = bottom + 1; y < H; y++) px.set(at(y - bottom).bottom, y * row);
+    ctx.putImageData(img, 0, 0);
+  };
+  const drawFrame = () => paint(silver?.isConnected ? silver : video, video.currentTime);
+
   const poster = new Image();
-  poster.onload = () => { if (video.readyState < 2) ctx.drawImage(poster, 0, 0, 32, 18); };
+  poster.onload = () => { if (video.readyState < 2) paint(poster, 0); };
   poster.src = video.poster;
   const draw = () => { if (!envelope.isConnected) return; if (video.readyState >= 2) drawFrame(); requestAnimationFrame(draw); };
   video.addEventListener("play", () => requestAnimationFrame(draw), { once: true });

@@ -48,7 +48,7 @@ body:has(.envelope-stage:not(.gone)) { overflow: hidden; }
 /* θολό φόντο: φαίνεται μόνο όταν το βίντεο δεν καλύπτει όλο το ύψος (κινητό) */
 .iv-bg {
   position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px);
-  filter: blur(24px) brightness(.9); pointer-events: none;
+  filter: blur(24px); pointer-events: none;
   display: none;
 }
 
