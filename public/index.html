@@ -562,16 +562,25 @@ async function openEnvelope() {
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
   for (const [k, v] of [["WRAP_S", "CLAMP_TO_EDGE"], ["WRAP_T", "CLAMP_TO_EDGE"], ["MIN_FILTER", "LINEAR"], ["MAG_FILTER", "LINEAR"]])
     gl.texParameteri(gl.TEXTURE_2D, gl["TEXTURE_" + k], gl[v]);
-  canvas.addEventListener("webglcontextlost", () => canvas.remove());
+  const frame = envelope.querySelector(".iv-frame");
+  canvas.addEventListener("webglcontextlost", () => { canvas.remove(); frame.classList.remove("silver"); });
+  // το αρχικό (χρυσό) βίντεο μένει αόρατο· ώσπου να βγει το πρώτο ασημί καρέ φαίνεται η ασημί εικόνα από κάτω
+  frame.classList.add("silver");
+  const px = new Uint8Array(4);
 
   const draw = () => {
-    if (video.readyState < 2) return; // ως τότε φαίνεται το poster (ήδη ασημί)
+    if (video.readyState < 2 || !canvas.isConnected) return; // ως τότε φαίνεται το poster (ήδη ασημί)
     if (canvas.width !== video.videoWidth) {
       canvas.width = video.videoWidth; canvas.height = video.videoHeight;
       gl.viewport(0, 0, canvas.width, canvas.height);
     }
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, video);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
+    if (!canvas.classList.contains("ready")) {
+      // το Safari μπορεί να δώσει πρώτα ένα κενό (μαύρο) καρέ: το κέντρο του πραγματικού είναι η γκρι σφραγίδα
+      gl.readPixels(canvas.width >> 1, canvas.height >> 1, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      if (px[0] + px[1] + px[2] > 60) canvas.classList.add("ready");
+    }
   };
   const loop = () => { if (!canvas.isConnected) return; draw(); if (!video.paused) requestAnimationFrame(loop); };
   video.addEventListener("loadeddata", draw);
@@ -613,10 +622,13 @@ async function openEnvelope() {
     for (let y = bottom + 1; y < H; y++) px.set(at(y - bottom).bottom, y * row);
     ctx.putImageData(img, 0, 0);
   };
-  const drawFrame = () => paint(silver?.isConnected ? silver : video, video.currentTime);
+  const drawFrame = () => {
+    if (!silver?.isConnected) paint(video, video.currentTime);
+    else if (silver.classList.contains("ready")) paint(silver, video.currentTime);
+  };
 
   const poster = new Image();
-  poster.onload = () => { if (video.readyState < 2) paint(poster, 0); };
+  poster.onload = () => { if (video.paused && !video.currentTime) paint(poster, 0); };
   poster.src = video.poster;
   const draw = () => { if (!envelope.isConnected) return; if (video.readyState >= 2) drawFrame(); requestAnimationFrame(draw); };
   video.addEventListener("play", () => requestAnimationFrame(draw), { once: true });
