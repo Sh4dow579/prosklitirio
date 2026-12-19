@@ -4,12 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Προσκλητήριο Γάμου</title>
+<meta name="format-detection" content="telephone=no"> <!-- το iPhone να μην κάνει τους αριθμούς μπλε links -->
 <meta name="description" content="Σας προσκαλούμε στον γάμο μας">
 <meta property="og:title" content="Προσκλητήριο Γάμου">
 <meta property="og:description" content="Σας προσκαλούμε στον γάμο μας — πατήστε για να απαντήσετε">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:wght@200&text=0123456789&display=swap" rel="stylesheet"> <!-- μόνο ψηφία, για το μεγάλο «12» -->
 <link rel="preload" href="/fonts/prosklitirio-script.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
@@ -51,8 +53,12 @@
 
       <div class="hero-when hi" style="--d:.65s">
         <p class="hero-date"><span data-cfg="weekday"></span> <span data-cfg="date"></span> · <span data-cfg="ceremonyTime"></span></p>
-        <p class="eyebrow hero-loc" data-cfg="placeLine"></p>
-        <p class="hero-lead" data-cfg="invitationText"></p>
+        <div class="hero-people">
+          <p class="eyebrow">Οικογένειες</p>
+          <div class="hero-couples" data-people="families"></div>
+          <p class="eyebrow">Κουμπάροι</p>
+          <div class="hero-couples" data-people="koumbaroi"></div>
+        </div>
       </div>
     </div>
     <a class="scroll-cue hi" style="--d:1s" href="#story" aria-label="Συνέχεια προς τα κάτω"><span>Συνέχεια</span><i></i></a>
@@ -74,14 +80,14 @@
 
     <div class="wd-inner">
       <header class="wd-head reveal">
-        <p class="wd-eyebrow" data-cfg="weekday"></p>
-        <h2 class="wd-title">Η μέρα του γάμου</h2>
         <svg class="wd-orn" viewBox="0 0 120 16" aria-hidden="true">
           <line x1="0" y1="8" x2="48" y2="8" stroke="currentColor" stroke-width=".6"/>
           <line x1="72" y1="8" x2="120" y2="8" stroke="currentColor" stroke-width=".6"/>
           <path d="M60 1 L67 8 L60 15 L53 8 Z" fill="none" stroke="currentColor" stroke-width=".8"/>
           <circle cx="60" cy="8" r="1.8" fill="currentColor"/>
         </svg>
+        <h2 class="wd-title">Η ημέρα του γάμου</h2>
+        <p class="wd-eyebrow" data-cfg="weekday"></p>
       </header>
 
       <div class="wd-date reveal" aria-label="">
@@ -110,6 +116,12 @@
       </div>
 
       <div class="wd-program reveal">
+        <svg class="wd-orn" viewBox="0 0 120 16" aria-hidden="true">
+          <line x1="0" y1="8" x2="48" y2="8" stroke="currentColor" stroke-width=".6"/>
+          <line x1="72" y1="8" x2="120" y2="8" stroke="currentColor" stroke-width=".6"/>
+          <path d="M60 1 L67 8 L60 15 L53 8 Z" fill="none" stroke="currentColor" stroke-width=".8"/>
+          <circle cx="60" cy="8" r="1.8" fill="currentColor"/>
+        </svg>
         <p class="wd-eyebrow">Το πρόγραμμα της βραδιάς</p>
         <ol class="wd-list" id="timeline"></ol>
       </div>
@@ -227,10 +239,18 @@
   <!-- ============ 8. ΕΥΧΑΡΙΣΤΟΥΜΕ ============ -->
   <section class="sec closing" id="closing">
     <figure class="photo photo-portrait" data-photo="thankyou"></figure>
-    <h2 class="sec-title reveal">Σας ευχαριστούμε</h2>
-    <p class="closing-text reveal" data-cfg="thankYouText"></p>
-    <div class="closing-sign reveal">
+    <!-- εμφανίζονται όλα μαζί -->
+    <div class="closing-words reveal">
+    <h2 class="sec-title">Σας ευχαριστούμε</h2>
+    <p class="closing-text" data-cfg="thankYouText"></p>
+    <div class="closing-sign">
       <span class="mono"><svg class="mono-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="1"/><circle cx="50" cy="50" r="44" pathLength="1"/></svg><span class="mono-text" data-cfg="monogram"></span></span>
+    </div>
+    <div class="closing-gift">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 17h34v8H7zM10 25h28v16H10zM24 17v24"/><path d="M24 17c-3-8-13-10-13-4 0 4 7 4 13 4zM24 17c3-8 13-10 13-4 0 4-7 4-13 4z"/></svg>
+      <p data-cfg="giftText"></p>
+      <p class="gift-phones" data-cfg="giftPhones"></p>
+    </div>
     </div>
   </section>
 
@@ -244,8 +264,7 @@ const CONFIG = {
   bride: "Σπύρος",
   groom: "Μελίνα",
   monogram: "Σ·Μ",
-  intro: "Με μεγάλη χαρά σας ανακοινώνουμε τον γάμο μας",
-  invitationText: "Ελάτε να γιορτάσουμε μαζί την αρχή της κοινής μας ζωής.",
+  intro: "Με μεγάλη χαρά σας προσκαλούμε στον γάμο μας",
   weekday: "Σάββατο",
   date: "12 Ιουνίου 2027",
   dateShort: "12.06.2027",
@@ -253,7 +272,8 @@ const CONFIG = {
   time: "στις 6:00 μ.μ.",
   // Ακριβής ώρα έναρξης για την αντίστροφη μέτρηση (ώρα Ελλάδας, θερινή = +03:00)
   countdownTo: "2027-06-12T18:00:00+03:00",
-  placeLine: "Σπάτα · Μαρκόπουλο, Αττική",
+  families: ["Ιωάννης Σπίγγος & Αικατερίνη Δάμπαση", "Κωνσταντίνος Ευκαρπίδης & Εμμανουέλα Κατρακάζου"],
+  koumbaroi: ["Κωνσταντίνος Χαϊντίνι & Ειρήνη Πιθακάκη"],
 
   ceremonyName: "Ιερός Ναός Αγίων Αποστόλων Πέτρου και Παύλου",
   ceremonyAddress: "Αγ. Αποστόλων Πέτρου και Παύλου, Σπάτα 190 04",
@@ -286,7 +306,9 @@ const CONFIG = {
     { year: "2026", title: "Το «ναι»", text: "Γράψτε εδώ για την πρόταση γάμου…", photo: "story3" },
   ],
 
-  thankYouText: "Για την αγάπη, το γέλιο και όλα όσα σας έφεραν κοντά μας. Ανυπομονούμε να μοιραστούμε αυτή τη βραδιά μαζί σας.",
+  giftText: "Για όσους επιθυμούν μέσω IRIS",
+  giftPhones: "6986575561 - 6982906009",
+  thankYouText: "Για την αγάπη, το γέλιο και όλα όσα σας έφεραν κοντά μας.",
 
   rsvpDeadline: "1 Μαΐου 2027",
 
@@ -296,12 +318,13 @@ const CONFIG = {
     story1: "", story2: "", story3: "",
     hero: "/photos/hands.jpg",        // η φωτογραφία στην καμάρα ανάμεσα στα ονόματα
     ceremony: "/photos/church.jpg", reception: "/photos/villa.webp",
-    thankyou: "/photos/rose.jpg",
+    thankyou: "/photos/rose-2.jpg",
   },
 };
 /* ===================================================================== */
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const escAmp = s => esc(s).replace(/&amp;/g, '<span class="amp-script">&amp;</span>'); // το «&» όπως στα ονόματα
 const photoFig = (key, cls = "") => `<figure class="photo ${cls}" data-photo="${esc(key)}"></figure>`;
 
 /* ---------- Ενότητες από το CONFIG ---------- */
@@ -321,10 +344,16 @@ if (!CONFIG.showStory) { // κρυμμένη ενότητα: φεύγει από
 }
 
 document.getElementById("timeline").innerHTML = CONFIG.program.map(p => `
-  <li><time>${esc(p.time)}</time><div class="wd-item"><span>${esc(p.title)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ""}</div></li>`).join("");
+  <li><time>${esc(p.time)}</time><div class="wd-item"><span>${escAmp(p.title)}</span>${p.note ? `<small>${esc(p.note)}</small>` : ""}</div></li>`).join("");
 document.querySelector(".wd-date").setAttribute("aria-label", CONFIG.date);
 
 document.querySelectorAll("[data-cfg]").forEach(el => { el.textContent = CONFIG[el.dataset.cfg] ?? ""; });
+// οικογένειες και κουμπάροι: κάθε ζευγάρι σε μία γραμμή
+document.querySelectorAll("[data-people]").forEach(box => {
+  box.innerHTML = CONFIG[box.dataset.people].map(c => `<p>${escAmp(c)}</p>`).join("");
+});
+// κλείσιμο: κάθε γραμμή του thankYouText (\n) γίνεται ξεχωριστή πρόταση
+document.querySelector(".closing-text").replaceChildren(...CONFIG.thankYouText.split("\n").map(t => Object.assign(document.createElement("span"), { textContent: t })));
 document.title = `${CONFIG.bride} & ${CONFIG.groom} — Προσκλητήριο`;
 
 /* ---------- Φωτογραφίες ---------- */
@@ -408,19 +437,31 @@ function startReveal() {
     if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
   }), { threshold: 0, rootMargin: "0px 0px -12% 0px" });
   targets.forEach(el => io.observe(el));
+  // ο observer δεν πιάνει πάντα φωτογραφίες που ξεκινούν κομμένες με clip-path (π.χ. σε γρήγορο σκρολ)
+  const showPhotos = () => document.querySelectorAll(".photo:not(.in)").forEach(el => {
+    const b = el.getBoundingClientRect();
+    if (b.top < innerHeight * .88 && b.bottom > 0) el.classList.add("in");
+  });
+  addEventListener("scroll", showPhotos, { passive: true });
+  showPhotos();
 }
 
 const heroEl = document.querySelector(".hero");
-const heroInner = document.querySelector(".hero-inner");
+const heroParts = document.querySelectorAll(".hero .eyebrow, .hn-wrap, .hero-arch, .hero-amp, .hero-date, .hero-couples p");
 const hnLeft = document.querySelector(".hn-left"), hnRight = document.querySelector(".hn-right");
 const parallaxImgs = () => document.querySelectorAll(".photo img");
 let ticking = false;
 function onScroll() {
   ticking = false;
   const vh = innerHeight;
-  // hero: τα ονόματα ανοίγουν προς τα πλάγια, η φωτογραφία κινείται αργά, όλα σβήνουν
+  // hero: τα ονόματα ανοίγουν προς τα πλάγια, η φωτογραφία κινείται αργά,
+  // και κάθε κομμάτι σβήνει μόνο όσο βγαίνει από το πάνω μέρος της οθόνης
   const p = Math.min(1, Math.max(0, scrollY / heroEl.offsetHeight));
-  heroInner.style.opacity = String(Math.max(0, 1 - p / 0.7));
+  heroParts.forEach(el => {
+    const b = el.getBoundingClientRect();
+    if (b.top >= 0) el.style.removeProperty("opacity");
+    else el.style.setProperty("opacity", String(Math.max(0, b.bottom / b.height)), "important"); // important: νικά το animation εισόδου
+  });
   hnLeft.style.transform = `translateX(${-40 * p}%)`;
   hnRight.style.transform = `translateX(${40 * p}%)`;
   const heroImg = heroEl.querySelector(".hero-arch img");
