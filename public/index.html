@@ -9,7 +9,8 @@
 <meta property="og:description" content="Σας προσκαλούμε στον γάμο μας — πατήστε για να απαντήσετε">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Display:ital,wght@0,200;0,300;0,400;1,200;1,300;1,400&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@1,400;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/prosklitirio-script.otf" as="font" type="font/otf" crossorigin>
 <link rel="stylesheet" href="/style.css">
 </head>
 <body>
@@ -70,31 +71,6 @@
   <!-- ============ 4. Η ΜΕΡΑ ΤΟΥ ΓΑΜΟΥ ============ -->
   <section class="wd" id="day">
     <!-- μοτίβο πλακακιών σε γραμμές, πολύ αχνό -->
-    <svg class="wd-pattern" aria-hidden="true">
-      <defs>
-        <pattern id="wdTile" width="120" height="120" patternUnits="userSpaceOnUse" viewBox="0 0 80 80">
-          <g fill="none" stroke="currentColor" stroke-width=".7">
-            <rect width="80" height="80"/>
-            <circle r="16"/><circle cx="80" r="16"/><circle cy="80" r="16"/><circle cx="80" cy="80" r="16"/>
-            <path d="M40 6 L74 40 L40 74 L6 40 Z"/>
-            <circle cx="40" cy="40" r="22" stroke-dasharray="1.5 3"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(45 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(90 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(135 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(180 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(225 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(270 40 40)"/>
-            <ellipse cx="40" cy="27" rx="4.2" ry="10" transform="rotate(315 40 40)"/>
-          </g>
-          <g fill="currentColor">
-            <circle cx="40" cy="40" r="3.4"/>
-            <circle r="4"/><circle cx="80" r="4"/><circle cy="80" r="4"/><circle cx="80" cy="80" r="4"/>
-          </g>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#wdTile)"/>
-    </svg>
 
     <div class="wd-inner">
       <header class="wd-head reveal">
@@ -142,7 +118,6 @@
 
   <!-- ============ 5. COUNTDOWN ============ -->
   <section class="countdown" id="countdown" aria-label="Αντίστροφη μέτρηση">
-    <div class="cd-strip" aria-hidden="true"></div>
     <div class="cd-inner reveal">
       <p class="cd-eyebrow" id="cd-label">Μετράμε τις μέρες</p>
       <div class="cd-grid" id="cd-grid" aria-live="off">
@@ -156,6 +131,7 @@
 
   <!-- ============ 6. ΧΑΡΤΗΣ & ΟΔΗΓΙΕΣ ============ -->
   <section class="sec directions" id="directions">
+    <div class="divider"><span></span><i data-cfg="monogram"></i><span></span></div>
     <header class="sec-head reveal">
       <h2 class="sec-title">Πώς θα έρθετε</h2>
       <p class="sec-sub">Επιλέξτε χώρο για να δείτε τον χάρτη και πατήστε «Οδηγίες» για πλοήγηση.</p>
@@ -255,12 +231,9 @@
     <p class="closing-text reveal" data-cfg="thankYouText"></p>
     <div class="closing-sign reveal">
       <span class="mono"><svg class="mono-ring" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" pathLength="1"/><circle cx="50" cy="50" r="44" pathLength="1"/></svg><span class="mono-text" data-cfg="monogram"></span></span>
-      <p><span data-cfg="bride"></span> &amp; <span data-cfg="groom"></span> · <span data-cfg="dateShort"></span></p>
-      <p class="muted" data-cfg="placeLine"></p>
     </div>
   </section>
 
-  <div class="cd-strip" aria-hidden="true"></div>
 </main>
 
 <script>
@@ -614,6 +587,27 @@ if (location.hash === "#rsvp") { // link κατευθείαν στη φόρμα,
   requestAnimationFrame(() => document.getElementById("rsvp").scrollIntoView());
 }
 envelope.addEventListener("click", openEnvelope);
+
+/* ---------- Ενιαίο πλακάκι ----------
+   Το μπλε τμήμα ξεκινά και τελειώνει πάνω σε αρμό (κάθε 120px) και το μοτίβο του
+   συνεχίζει ακριβώς από εκεί που σταμάτησε το ανοιχτόχρωμο. */
+function alignTiles() {
+  const day = document.getElementById("day");
+  const top = day.getBoundingClientRect().top - card.getBoundingClientRect().top
+    - (parseFloat(day.style.marginTop) || 0);
+  const snapped = Math.ceil((top - .5) / 120) * 120;
+  day.style.marginTop = `${Math.max(0, snapped - top)}px`;
+  // και τελειώνει πάνω σε αρμό, για να συνεχίσει σωστά το ανοιχτόχρωμο
+  const inner = day.querySelector(".wd-inner");
+  const height = day.getBoundingClientRect().height - (parseFloat(inner.style.marginBottom) || 0);
+  inner.style.marginBottom = `${Math.max(0, Math.ceil((height - .5) / 120) * 120 - height)}px`;
+  day.style.setProperty("--tile-y", `${-(snapped % 480)}px`);
+}
+alignTiles();
+if ("ResizeObserver" in window) {
+  const ro = new ResizeObserver(alignTiles);
+  document.querySelectorAll(".hero, .story, .wd-inner").forEach(el => ro.observe(el));
+}
 
 /* ---------- RSVP ---------- */
 const STORE_KEY = "rsvp-response";

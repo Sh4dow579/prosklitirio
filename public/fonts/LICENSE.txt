@@ -1,0 +1,4 @@
+prosklitirio-script.otf ("Prosklitirio Script") is a modified font, licensed under the SIL Open Font License 1.1: https://openfontlicense.org
+- Lowercase and other letters: derived (thinned) from Frederika2016 by Apostolos Syropoulos, https://ctan.org/pkg/frederika2016
+- Capital Mu: derived from Imperial Script (Robert Leuschke), https://fonts.google.com/specimen/Imperial+Script
+- Capital Sigma: custom drawing in the style of Imperial Script
